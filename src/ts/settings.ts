@@ -3,6 +3,7 @@ export type Settings = {
   useWario: boolean;
   useYoshi: boolean;
   shuffleCharacterLayers: boolean;
+  characterSet: string;
   useInterpolation: boolean;
   showFPS: boolean;
   music: boolean;
@@ -11,23 +12,28 @@ export type Settings = {
   minIcons: number;
   maxIcons: number;
   speed: number;
+  canvasWidth: number;
+  canvasHeight: number;
 };
 
-type InputElements = { [Key in keyof Settings]: HTMLInputElement };
+type InputElements = { [Key in keyof Settings]: () => HTMLInputElement };
 
 const settingsDefaults: Settings = {
   useMario: true,
   useWario: true,
   useYoshi: true,
   shuffleCharacterLayers: true,
-  useInterpolation: false,
-  showFPS: true,
+  characterSet: "default",
+  useInterpolation: true,
+  showFPS: false,
   music: true,
   SFX: true,
   movementThreshold: 1,
   minIcons: 50,
   maxIcons: 100,
   speed: 400,
+  canvasWidth: 960,
+  canvasHeight: 960,
 };
 
 export class SettingsManager {
@@ -38,37 +44,28 @@ export class SettingsManager {
   constructor(private storage: Storage = localStorage) {
     this.inputElements = this.getInputElements();
     this.settings = this.loadSettings();
-    this.speedLabel = document.getElementById(
-      "speedFieldLabel",
-    ) as HTMLLabelElement;
+    this.speedLabel = document.getElementById("speedFieldLabel") as HTMLLabelElement;
     this.applyUIValues();
     this.setupEventListeners();
   }
 
   private getInputElements(): InputElements {
     return {
-      useMario: document.getElementById("useMarioCheckbox") as HTMLInputElement,
-      useWario: document.getElementById("useWarioCheckbox") as HTMLInputElement,
-      useYoshi: document.getElementById("useYoshiCheckbox") as HTMLInputElement,
-      shuffleCharacterLayers: document.getElementById(
-        "shuffleLayersCheckbox",
-      ) as HTMLInputElement,
-      useInterpolation: document.getElementById(
-        "useInterpolationCheckbox",
-      ) as HTMLInputElement,
-      showFPS: document.getElementById("showFPSCheckbox") as HTMLInputElement,
-      music: document.getElementById("musicCheckbox") as HTMLInputElement,
-      SFX: document.getElementById("sfxCheckbox") as HTMLInputElement,
-      movementThreshold: document.getElementById(
-        "movementThresholdField",
-      ) as HTMLInputElement,
-      minIcons: document.getElementById(
-        "minimumIconsField",
-      ) as HTMLInputElement,
-      maxIcons: document.getElementById(
-        "maximumIconsField",
-      ) as HTMLInputElement,
-      speed: document.getElementById("speedField") as HTMLInputElement,
+      useMario: () => document.getElementById("useMarioCheckbox") as HTMLInputElement,
+      useWario: () => document.getElementById("useWarioCheckbox") as HTMLInputElement,
+      useYoshi: () => document.getElementById("useYoshiCheckbox") as HTMLInputElement,
+      shuffleCharacterLayers: () => document.getElementById("shuffleLayersCheckbox") as HTMLInputElement,
+      characterSet: () => document.querySelector("input[name='characterSet']:checked") as HTMLInputElement,
+      useInterpolation: () => document.getElementById("useInterpolationCheckbox") as HTMLInputElement,
+      showFPS: () => document.getElementById("showFPSCheckbox") as HTMLInputElement,
+      music: () => document.getElementById("musicCheckbox") as HTMLInputElement,
+      SFX: () => document.getElementById("sfxCheckbox") as HTMLInputElement,
+      movementThreshold: () => document.getElementById("movementThresholdField") as HTMLInputElement,
+      minIcons: () => document.getElementById("minimumIconsField") as HTMLInputElement,
+      maxIcons: () => document.getElementById("maximumIconsField") as HTMLInputElement,
+      speed: () => document.getElementById("speedField") as HTMLInputElement,
+      canvasWidth: () => document.getElementById("canvasWidthField") as HTMLInputElement,
+      canvasHeight: () => document.getElementById("canvasHeightField") as HTMLInputElement,
     };
   }
 
@@ -78,7 +75,11 @@ export class SettingsManager {
         key,
         this.getAndParseLocalStorage(
           key,
-          typeof defaultValue === "boolean" ? this.parseBoolean : parseInt,
+          typeof defaultValue === "boolean" 
+            ? this.parseBoolean 
+            : typeof defaultValue === "number"
+              ? parseInt
+              : (value: string) => value,
           defaultValue,
         ),
       ]),
@@ -86,21 +87,23 @@ export class SettingsManager {
   }
 
   private applyUIValues(): void {
-    Object.entries(this.inputElements).forEach(([key, element]) => {
+    Object.entries(this.inputElements).forEach(([key, getElement]) => {
       const settingKey = key as keyof Settings;
       if (typeof this.settings[settingKey] === "boolean") {
-        element.checked = this.settings[settingKey] as boolean;
+        getElement().checked = this.settings[settingKey] as boolean;
+      } else if (settingKey === "characterSet") {
+        getElement().checked = true;
       } else {
-        element.value = this.settings[settingKey].toString();
+        getElement().value = this.settings[settingKey].toString();
       }
     });
     this.updateSpeedLabel();
   }
 
   private setupEventListeners(): void {
-    this.inputElements.speed.addEventListener("input", () => {
+    this.inputElements.speed().addEventListener("input", () => {
       this.updateSpeedLabel();
-      const speedValue = parseInt(this.inputElements.speed.value);
+      const speedValue = parseInt(this.inputElements.speed().value);
       if (!isNaN(speedValue)) {
         this.settings.speed = speedValue;
       }
@@ -108,7 +111,7 @@ export class SettingsManager {
   }
 
   private updateSpeedLabel(): void {
-    this.speedLabel.childNodes[0].textContent = `Speed (value: ${this.inputElements.speed.value})`;
+    this.speedLabel.childNodes[0].textContent = `Speed (value: ${this.inputElements.speed().value})`;
   }
 
   private setSetting<K extends keyof Settings>(key: K, value: Settings[K]) {
@@ -116,16 +119,19 @@ export class SettingsManager {
   }
 
   public applySettings(): void {
-    Object.entries(this.inputElements).forEach(([key, element]) => {
+    Object.entries(this.inputElements).forEach(([key, getElement]) => {
       const settingKey = key as keyof Settings;
 
       if (typeof settingsDefaults[settingKey] === "boolean") {
-        this.setSetting(settingKey, element.checked as boolean);
+        this.setSetting(settingKey, getElement().checked as boolean);
       } else if (typeof settingsDefaults[settingKey] === "number") {
-        const value = parseInt(element.value, 10);
+        const value = parseInt(getElement().value, 10);
         if (!isNaN(value)) {
           this.setSetting(settingKey, value as number);
         }
+      } else if (settingKey === "characterSet") {
+        const selectedSet = getElement().id.replace("character-set-", "");
+        this.setSetting(settingKey, selectedSet as string);
       }
       this.storage.setItem(settingKey, this.settings[settingKey].toString());
     });

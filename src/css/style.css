@@ -182,7 +182,7 @@ body {
   border-color: #505050;
 }
 
-#settings {
+.settings {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -195,7 +195,7 @@ body {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
 }
 
-#settings input[type="range"] {
+.settings input[type="range"] {
   appearance: none;
   background-color: #606060;
   height: 5px;
@@ -203,7 +203,7 @@ body {
   cursor: pointer;
 }
 
-#settings input[type="range"]::-webkit-slider-thumb {
+.settings input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   width: 15px;
   height: 15px;
@@ -212,7 +212,7 @@ body {
   cursor: pointer;
 }
 
-#settings input[type="text"] {
+.settings input[type="text"] {
   color: white;
   background-color: #404040;
   width: 10%;
@@ -222,7 +222,44 @@ body {
   resize: vertical;
 }
 
-#settings label {
+.settings details {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.settings details > div {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+  gap: 10px;
+}
+
+.character-set-options {
+  width: 100%;
+}
+
+.character-set-options label {
+  display: flex;
+}
+
+.character-set-options span {
+  width: 120px;
+}
+
+.character-set-options div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-grow: 1;
+}
+
+.character-set-options img {
+  image-rendering: optimizeQuality;
+  width: 32px;
+}
+
+.settings label {
   width: 100%;
   display: flex;
   justify-content: space-between;
@@ -231,7 +268,7 @@ body {
   color: #ecf0f1;
 }
 
-#settings label span {
+.settings label span {
   display: flex;
   align-items: center;
   gap: 16px;

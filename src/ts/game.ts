@@ -1,20 +1,19 @@
 import AudioManager from "./audioManager";
 import { Settings, SettingsManager } from "./settings";
 
-interface CharacterImages {
-  [key: string]: HTMLImageElement;
+enum Character {
+  luigi = "luigi",
+  mario = "mario",
+  wario = "wario",
+  yoshi = "yoshi",
 }
+
+type CharacterImages = Record<Character, HTMLImageElement>;
 
 interface CharacterInstance {
   img: HTMLImageElement;
   x: number;
   y: number;
-  width: number;
-  height: number;
-}
-
-interface CharacterConfig {
-  name: string;
   width: number;
   height: number;
 }
@@ -33,7 +32,7 @@ class Game {
   private ctx: CanvasRenderingContext2D;
   private characters: CharacterInstance[] = [];
   private worker: Worker;
-  private characterImages: CharacterImages = {};
+  private characterImages: CharacterImages = {} as CharacterImages;
   private audioManager: AudioManager;
   private settings: Settings;
   private animationFrameId: number = 0;
@@ -51,14 +50,14 @@ class Game {
       { type: "module" },
     );
 
-    this.loadCharacterImages();
+    this.loadCharacterImages(this.settings.characterSet);
     this.setupEventListeners();
   }
 
-  private loadCharacterImages() {
-    ["luigi", "mario", "wario", "yoshi"].forEach((name) => {
+  private loadCharacterImages(group: string = "default") {
+    [Character.luigi, Character.mario, Character.wario, Character.yoshi].forEach((name) => {
       const img = new Image();
-      img.src = `img/character/${name}.png`;
+      img.src = `img/character/${group}/${name}.png`;
       this.characterImages[name] = img;
     });
   }
@@ -100,18 +99,23 @@ class Game {
     });
   }
 
-  private addCharacter(character: CharacterConfig, workerIcons: WorkerIcon[]) {
-    const randomX = Math.random() * (this.canvas.width - character.width);
-    const randomY = Math.random() * (this.canvas.height - character.height);
+  private addCharacter(character: Character, workerIcons: WorkerIcon[]) {
+    const imageScale = this.settings.characterSet === "luigi-theme" ? 4 : 3;
+
+    const imageWidth = this.characterImages[character].width * imageScale;
+    const imageHeight = this.characterImages[character].height * imageScale;
+
+    const randomX = Math.random() * (this.canvas.width - imageWidth);
+    const randomY = Math.random() * (this.canvas.height - imageHeight);
     const randomDx = (Math.random() - 0.5) * this.settings.speed;
     const randomDy = (Math.random() - 0.5) * this.settings.speed;
 
     this.characters.push({
-      img: this.characterImages[character.name],
+      img: this.characterImages[character],
       x: randomX,
       y: randomY,
-      width: character.width,
-      height: character.height,
+      width: imageWidth,
+      height: imageHeight,
     });
 
     workerIcons.push({
@@ -119,38 +123,34 @@ class Game {
       y: randomY,
       dx: randomDx,
       dy: randomDy,
-      width: character.width,
-      height: character.height,
+      width: imageWidth,
+      height: imageHeight,
     });
   }
 
   public init() {
-    this.canvas.width = 960;
-    this.canvas.height = 540;
+    this.canvas.width = this.settings.canvasWidth || 960;
+    this.canvas.height = this.settings.canvasHeight || 960;
     this.canvas.style.width = "100%";
     this.canvas.style.height = "100%";
 
-    const availableCharacters: CharacterConfig[] = [
-      { name: "luigi", width: 60, height: 77 },
-      this.settings.useMario && { name: "mario", width: 60, height: 69 },
-      this.settings.useWario && { name: "wario", width: 60, height: 64 },
-      this.settings.useYoshi && { name: "yoshi", width: 60, height: 83 },
-    ].filter(Boolean) as CharacterConfig[];
+    const availableCharacters: Character[] = [
+      Character.luigi,
+      this.settings.useMario && Character.mario,
+      this.settings.useWario && Character.wario,
+      this.settings.useYoshi && Character.yoshi,
+    ].filter(Boolean) as Character[];
 
     const minIcons = this.settings.minIcons;
     const maxIcons = this.settings.maxIcons;
-    const iconCount =
-      Math.floor(Math.random() * (maxIcons - minIcons + 1)) + minIcons;
+    const iconCount = Math.floor(Math.random() * (maxIcons - minIcons + 1)) + minIcons;
     const workerIcons: WorkerIcon[] = [];
     this.characters = [];
 
     this.addCharacter(availableCharacters[0], workerIcons);
 
     for (let i = 0; i < iconCount; i++) {
-      let character = availableCharacters[i % availableCharacters.length];
-      if (character.name === "luigi") {
-        character = availableCharacters[(i + 1) % availableCharacters.length];
-      }
+      let character = availableCharacters.filter(c => c !== Character.luigi)[i % (availableCharacters.length - 1)];
       this.addCharacter(character, workerIcons);
     }
 

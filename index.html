@@ -37,72 +37,8 @@
       <button id="startButton">Click to start</button>
     </div>
 
-    <h1 id="settings">Characters</h1>
-    <div id="settings">
-      <label>
-        Mario
-        <input type="checkbox" checked="true" id="useMarioCheckbox" />
-      </label>
-      <label>
-        Wario
-        <input type="checkbox" checked="true" id="useWarioCheckbox" />
-      </label>
-      <label>
-        Yoshi
-        <input type="checkbox" checked="true" id="useYoshiCheckbox" />
-      </label>
-    </div>
-
-    <h1 id="settings">Game settings</h1>
-    <div id="settings">
-      <label class="info-label">
-        <span>
-          Shuffle character layers
-          <img
-            src="img/info-icon.svg"
-            title="Shuffles image layers to make sure that not all Wario's are on top of Mario's, not all Mario's are on top of Wario's, etc."
-            class="label-info-icon"
-        /></span>
-        <input type="checkbox" checked="true" id="shuffleLayersCheckbox" />
-      </label>
-      <label class="info-label">
-        <span>
-          Use interpolation
-          <img
-            src="img/info-icon.svg"
-            title="Smooths out image movement (useful for movement thresholds above 3, may slightly impact performance)"
-            class="label-info-icon"
-        /></span>
-        <input type="checkbox" id="useInterpolationCheckbox" />
-      </label>
-      <label class="info-label">
-        <span>
-          Show FPS
-          <img
-            src="img/info-icon.svg"
-            title="Note: By default, Find Luigi (and most other websites) are capped at your monitor's refresh rate"
-            class="label-info-icon"
-        /></span>
-        <input type="checkbox" checked="true" id="showFPSCheckbox" />
-      </label>
-      <label class="info-label">
-        <span>
-          Movement threshold
-          <img
-            src="img/info-icon.svg"
-            title="How many pixels a character must move before updating"
-            class="label-info-icon"
-        /></span>
-        <input
-          type="text"
-          placeholder="Input number"
-          value="1"
-          min="0"
-          oninput="this.value =
- !!this.value && Math.abs(this.value) >= 0 ? Math.abs(this.value) : null"
-          id="movementThresholdField"
-        />
-      </label>
+    <h1 class="settings">Game settings</h1>
+    <div class="settings">
       <label class="info-label">
         <span>
           Minimum characters
@@ -152,10 +88,140 @@
           max="1000"
         />
       </label>
+
+      <label class="info-label">
+        <span>
+          Game width
+          <img
+            src="img/info-icon.svg"
+            title="Width of the game canvas in pixels"
+            class="label-info-icon"
+        /></span>
+        <input
+          type="text"
+          placeholder="Input number"
+          value="960"
+          min="150"
+          max="1920"
+          oninput="this.value = !!this.value && Math.abs(this.value) >= 0 ? Math.min(Math.abs(this.value), 1920) : null"
+          id="canvasWidthField"
+        />
+      </label>
+      <label class="info-label">
+        <span>
+          Game height
+          <img
+            src="img/info-icon.svg"
+            title="Height of the game canvas in pixels"
+            class="label-info-icon"
+        /></span>
+        <input
+          type="text"
+          placeholder="Input number"
+          value="960"
+          min="150"
+          max="1080"
+          oninput="this.value = !!this.value && Math.abs(this.value) >= 0 ? Math.min(Math.abs(this.value), 1080) : null"
+          id="canvasHeightField"
+        />
+      </label>
+
+      <details>
+        <summary>Advanced options</summary>
+        <div>
+          <label class="info-label">
+            <span>
+              Shuffle character layers
+              <img
+                src="img/info-icon.svg"
+                title="Shuffles image layers to make sure that not all Wario's are on top of Mario's, not all Mario's are on top of Wario's, etc."
+                class="label-info-icon"
+            /></span>
+            <input type="checkbox" checked="true" id="shuffleLayersCheckbox" />
+          </label>
+          <label class="info-label">
+            <span>
+              Use interpolation
+              <img
+                src="img/info-icon.svg"
+                title="Smooths out image movement (useful for movement thresholds above 3, may slightly impact performance)"
+                class="label-info-icon"
+            /></span>
+            <input type="checkbox" id="useInterpolationCheckbox" />
+          </label>
+          <label class="info-label">
+            <span>
+              Show FPS
+              <img
+                src="img/info-icon.svg"
+                title="Note: By default, Find Luigi (and most other websites) are capped at your monitor's refresh rate"
+                class="label-info-icon"
+            /></span>
+            <input type="checkbox" checked="true" id="showFPSCheckbox" />
+          </label>
+          <label class="info-label">
+            <span>
+              Movement threshold
+              <img
+                src="img/info-icon.svg"
+                title="How many pixels a character must move before updating"
+                class="label-info-icon"
+            /></span>
+            <input
+              type="text"
+              placeholder="Input number"
+              value="1"
+              min="0"
+              oninput="this.value =
+    !!this.value && Math.abs(this.value) >= 0 ? Math.abs(this.value) : null"
+              id="movementThresholdField"
+            />
+          </label>
+        </div>
+      </details>
     </div>
 
-    <h1 id="settings">Audio settings</h1>
-    <div id="settings">
+    <h1 class="settings">Characters</h1>
+    <div id="character-settings" class="settings">
+      <label>
+        Mario
+        <input type="checkbox" checked="true" id="useMarioCheckbox" />
+      </label>
+      <label>
+        Wario
+        <input type="checkbox" checked="true" id="useWarioCheckbox" />
+      </label>
+      <label>
+        Yoshi
+        <input type="checkbox" checked="true" id="useYoshiCheckbox" />
+      </label>
+      <hr style="width: 100%" />
+      <div class="character-set-options">
+        <label for="CharacterSetDefault">
+          <span>Default</span>
+          <div>
+            <img src="/img/character/default/luigi.png">
+            <img src="/img/character/default/mario.png">
+            <img src="/img/character/default/wario.png">
+            <img src="/img/character/default/yoshi.png">
+          </div>
+          <input type="radio" checked="true" name="characterSet" id="character-set-default" />
+        </label>
+        <label for="CharacterSetLuigiTheme">
+          <span>Luigi theme</span>
+          <div>
+            <img src="/img/character/luigi-theme/luigi.png">
+            <img src="/img/character/luigi-theme/mario.png">
+            <img src="/img/character/luigi-theme/wario.png">
+            <img src="/img/character/luigi-theme/yoshi.png">
+          </div>
+          <input type="radio" name="characterSet" id="character-set-luigi-theme" />
+        </label>
+      </div>
+    </div>
+
+    <h1 class="settings">Audio settings</h1>
+    <div class="settings">
       <label>
         Music
         <input type="checkbox" checked="true" id="musicCheckbox" />
