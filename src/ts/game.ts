@@ -51,14 +51,14 @@ class Game {
       { type: "module" },
     );
 
-    this.loadCharacterImages();
+    this.loadCharacterImages(this.settings.characterSet);
     this.setupEventListeners();
   }
 
-  private loadCharacterImages() {
+  private loadCharacterImages(group: string = "default") {
     ["luigi", "mario", "wario", "yoshi"].forEach((name) => {
       const img = new Image();
-      img.src = `img/character/${name}.png`;
+      img.src = `img/character/${group}/${name}.png`;
       this.characterImages[name] = img;
     });
   }
