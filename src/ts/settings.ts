@@ -24,6 +24,8 @@ const settingsDefaults: Settings = {
   useYoshi: true,
   shuffleCharacterLayers: true,
   characterSet: "default",
+  useInterpolation: true,
+  showFPS: false,
   music: true,
   SFX: true,
   movementThreshold: 1,
@@ -42,9 +44,7 @@ export class SettingsManager {
   constructor(private storage: Storage = localStorage) {
     this.inputElements = this.getInputElements();
     this.settings = this.loadSettings();
-    this.speedLabel = document.getElementById(
-      "speedFieldLabel",
-    ) as HTMLLabelElement;
+    this.speedLabel = document.getElementById("speedFieldLabel") as HTMLLabelElement;
     this.applyUIValues();
     this.setupEventListeners();
   }
