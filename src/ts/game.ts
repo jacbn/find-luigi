@@ -1,20 +1,19 @@
 import AudioManager from "./audioManager";
 import { Settings, SettingsManager } from "./settings";
 
-interface CharacterImages {
-  [key: string]: HTMLImageElement;
+enum Character {
+  luigi = "luigi",
+  mario = "mario",
+  wario = "wario",
+  yoshi = "yoshi",
 }
+
+type CharacterImages = Record<Character, HTMLImageElement>;
 
 interface CharacterInstance {
   img: HTMLImageElement;
   x: number;
   y: number;
-  width: number;
-  height: number;
-}
-
-interface CharacterConfig {
-  name: string;
   width: number;
   height: number;
 }
@@ -33,7 +32,7 @@ class Game {
   private ctx: CanvasRenderingContext2D;
   private characters: CharacterInstance[] = [];
   private worker: Worker;
-  private characterImages: CharacterImages = {};
+  private characterImages: CharacterImages = {} as CharacterImages;
   private audioManager: AudioManager;
   private settings: Settings;
   private animationFrameId: number = 0;
@@ -56,7 +55,7 @@ class Game {
   }
 
   private loadCharacterImages(group: string = "default") {
-    ["luigi", "mario", "wario", "yoshi"].forEach((name) => {
+    [Character.luigi, Character.mario, Character.wario, Character.yoshi].forEach((name) => {
       const img = new Image();
       img.src = `img/character/${group}/${name}.png`;
       this.characterImages[name] = img;
@@ -112,7 +111,7 @@ class Game {
     const randomDy = (Math.random() - 0.5) * this.settings.speed;
 
     this.characters.push({
-      img: this.characterImages[character.name],
+      img: this.characterImages[character],
       x: randomX,
       y: randomY,
       width: imageWidth,
@@ -135,27 +134,23 @@ class Game {
     this.canvas.style.width = "100%";
     this.canvas.style.height = "100%";
 
-    const availableCharacters: CharacterConfig[] = [
-      { name: "luigi", width: 60, height: 77 },
-      this.settings.useMario && { name: "mario", width: 60, height: 69 },
-      this.settings.useWario && { name: "wario", width: 60, height: 64 },
-      this.settings.useYoshi && { name: "yoshi", width: 60, height: 83 },
-    ].filter(Boolean) as CharacterConfig[];
+    const availableCharacters: Character[] = [
+      Character.luigi,
+      this.settings.useMario && Character.mario,
+      this.settings.useWario && Character.wario,
+      this.settings.useYoshi && Character.yoshi,
+    ].filter(Boolean) as Character[];
 
     const minIcons = this.settings.minIcons;
     const maxIcons = this.settings.maxIcons;
-    const iconCount =
-      Math.floor(Math.random() * (maxIcons - minIcons + 1)) + minIcons;
+    const iconCount = Math.floor(Math.random() * (maxIcons - minIcons + 1)) + minIcons;
     const workerIcons: WorkerIcon[] = [];
     this.characters = [];
 
     this.addCharacter(availableCharacters[0], workerIcons);
 
     for (let i = 0; i < iconCount; i++) {
-      let character = availableCharacters[i % availableCharacters.length];
-      if (character.name === "luigi") {
-        character = availableCharacters[(i + 1) % availableCharacters.length];
-      }
+      let character = availableCharacters.filter(c => c !== Character.luigi)[i % (availableCharacters.length - 1)];
       this.addCharacter(character, workerIcons);
     }
 
