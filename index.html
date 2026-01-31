@@ -89,6 +89,43 @@
         />
       </label>
 
+      <label class="info-label">
+        <span>
+          Game width
+          <img
+            src="img/info-icon.svg"
+            title="Width of the game canvas in pixels"
+            class="label-info-icon"
+        /></span>
+        <input
+          type="text"
+          placeholder="Input number"
+          value="960"
+          min="150"
+          max="1920"
+          oninput="this.value = !!this.value && Math.abs(this.value) >= 0 ? Math.min(Math.abs(this.value), 1920) : null"
+          id="canvasWidthField"
+        />
+      </label>
+      <label class="info-label">
+        <span>
+          Game height
+          <img
+            src="img/info-icon.svg"
+            title="Height of the game canvas in pixels"
+            class="label-info-icon"
+        /></span>
+        <input
+          type="text"
+          placeholder="Input number"
+          value="960"
+          min="150"
+          max="1080"
+          oninput="this.value = !!this.value && Math.abs(this.value) >= 0 ? Math.min(Math.abs(this.value), 1080) : null"
+          id="canvasHeightField"
+        />
+      </label>
+
       <details>
         <summary>Advanced options</summary>
         <div>

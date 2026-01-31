@@ -100,9 +100,14 @@ class Game {
     });
   }
 
-  private addCharacter(character: CharacterConfig, workerIcons: WorkerIcon[]) {
-    const randomX = Math.random() * (this.canvas.width - character.width);
-    const randomY = Math.random() * (this.canvas.height - character.height);
+  private addCharacter(character: Character, workerIcons: WorkerIcon[]) {
+    const imageScale = this.settings.characterSet === "luigi-theme" ? 4 : 3;
+
+    const imageWidth = this.characterImages[character].width * imageScale;
+    const imageHeight = this.characterImages[character].height * imageScale;
+
+    const randomX = Math.random() * (this.canvas.width - imageWidth);
+    const randomY = Math.random() * (this.canvas.height - imageHeight);
     const randomDx = (Math.random() - 0.5) * this.settings.speed;
     const randomDy = (Math.random() - 0.5) * this.settings.speed;
 
@@ -110,8 +115,8 @@ class Game {
       img: this.characterImages[character.name],
       x: randomX,
       y: randomY,
-      width: character.width,
-      height: character.height,
+      width: imageWidth,
+      height: imageHeight,
     });
 
     workerIcons.push({
@@ -119,14 +124,14 @@ class Game {
       y: randomY,
       dx: randomDx,
       dy: randomDy,
-      width: character.width,
-      height: character.height,
+      width: imageWidth,
+      height: imageHeight,
     });
   }
 
   public init() {
-    this.canvas.width = 960;
-    this.canvas.height = 540;
+    this.canvas.width = this.settings.canvasWidth || 960;
+    this.canvas.height = this.settings.canvasHeight || 960;
     this.canvas.style.width = "100%";
     this.canvas.style.height = "100%";
 

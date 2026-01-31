@@ -12,6 +12,8 @@ export type Settings = {
   minIcons: number;
   maxIcons: number;
   speed: number;
+  canvasWidth: number;
+  canvasHeight: number;
 };
 
 type InputElements = { [Key in keyof Settings]: () => HTMLInputElement };
@@ -28,6 +30,8 @@ const settingsDefaults: Settings = {
   minIcons: 50,
   maxIcons: 100,
   speed: 400,
+  canvasWidth: 960,
+  canvasHeight: 960,
 };
 
 export class SettingsManager {
@@ -60,6 +64,8 @@ export class SettingsManager {
       minIcons: () => document.getElementById("minimumIconsField") as HTMLInputElement,
       maxIcons: () => document.getElementById("maximumIconsField") as HTMLInputElement,
       speed: () => document.getElementById("speedField") as HTMLInputElement,
+      canvasWidth: () => document.getElementById("canvasWidthField") as HTMLInputElement,
+      canvasHeight: () => document.getElementById("canvasHeightField") as HTMLInputElement,
     };
   }
 
